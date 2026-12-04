@@ -2077,7 +2077,7 @@ class NativeInteropTestsClass: NSObject, NativeInteropHostIntegrationCoreApi {
       DispatchQueue.global(qos: .background).async {
         Task {
           do {
-            guard let flutterApi = NativeInteropFlutterIntegrationCoreApi.getInstance() else {
+            guard let flutterApi = await NativeInteropFlutterIntegrationCoreApi.getInstance() else {
               continuation.resume(returning: false)
               return
             }

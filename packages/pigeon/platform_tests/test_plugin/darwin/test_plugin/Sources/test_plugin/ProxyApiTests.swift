@@ -1544,7 +1544,9 @@ class ProxyApiDelegate: ProxyApiTestsPigeonProxyApiDelegate {
   func pigeonApiProxyApiInterface(_ registrar: ProxyApiTestsPigeonProxyApiRegistrar)
     -> PigeonApiProxyApiInterface
   {
-    class ProxyApiInterfaceDelegate: PigeonApiDelegateProxyApiInterface {}
+    class ProxyApiInterfaceDelegate: PigeonApiDelegateProxyApiInterface {
+      nonisolated override init() {}
+    }
     return PigeonApiProxyApiInterface(
       pigeonRegistrar: registrar, delegate: ProxyApiInterfaceDelegate())
   }

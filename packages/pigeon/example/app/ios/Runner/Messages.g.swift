@@ -68,7 +68,7 @@ private nonisolated func wrapError(_ error: Any) -> [Any?] {
 /// `FlutterReply` isn't annotated as `Sendable`, but Flutter documents that it
 /// can be invoked from any thread.
 private struct PigeonInternalSendableReply: @unchecked Sendable {
-  nonisolated let reply: FlutterReply
+  nonisolated(unsafe) let reply: FlutterReply
 
   nonisolated init(_ reply: @escaping FlutterReply) {
     self.reply = reply
@@ -220,10 +220,10 @@ enum Code: Int, CaseIterable {
 
 /// Generated class from Pigeon that represents data sent in messages.
 struct MessageData: Hashable, CustomStringConvertible {
-  nonisolated var name: String? = nil
-  nonisolated var messageDescription: String? = nil
-  nonisolated var code: Code
-  nonisolated var data: [String: String]
+  var name: String? = nil
+  var messageDescription: String? = nil
+  var code: Code
+  nonisolated(unsafe) var data: [String: String]
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   nonisolated static func fromList(_ pigeonVar_list: [Any?]) -> MessageData? {
@@ -272,6 +272,10 @@ struct MessageData: Hashable, CustomStringConvertible {
 }
 
 private class MessagesPigeonCodecReader: FlutterStandardReader {
+  nonisolated override init() {
+    super.init()
+  }
+
   nonisolated override init(data: Data) {
     super.init(data: data)
   }
@@ -293,6 +297,10 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
 }
 
 private class MessagesPigeonCodecWriter: FlutterStandardWriter {
+  nonisolated override init() {
+    super.init()
+  }
+
   nonisolated override init(data: NSMutableData) {
     super.init(data: data)
   }

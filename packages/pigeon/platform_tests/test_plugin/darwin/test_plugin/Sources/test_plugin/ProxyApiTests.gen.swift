@@ -64,7 +64,7 @@ private nonisolated func wrapError(_ error: Any) -> [Any?] {
 /// `FlutterReply` isn't annotated as `Sendable`, but Flutter documents that it
 /// can be invoked from any thread.
 private struct PigeonInternalSendableReply: @unchecked Sendable {
-  nonisolated let reply: FlutterReply
+  nonisolated(unsafe) let reply: FlutterReply
 
   nonisolated init(_ reply: @escaping FlutterReply) {
     self.reply = reply
@@ -179,11 +179,11 @@ final class ProxyApiTestsPigeonInstanceManager: @unchecked Sendable {
   private nonisolated static let minHostCreatedIdentifier: Int64 = 65536
 
   private nonisolated let lockQueue = DispatchQueue(label: "ProxyApiTestsPigeonInstanceManager")
-  private nonisolated let identifiers: NSMapTable<AnyObject, NSNumber> = NSMapTable(
+  private nonisolated(unsafe) let identifiers: NSMapTable<AnyObject, NSNumber> = NSMapTable(
     keyOptions: [.weakMemory, .objectPointerPersonality], valueOptions: .strongMemory)
-  private nonisolated let weakInstances: NSMapTable<NSNumber, AnyObject> = NSMapTable(
+  private nonisolated(unsafe) let weakInstances: NSMapTable<NSNumber, AnyObject> = NSMapTable(
     keyOptions: .strongMemory, valueOptions: [.weakMemory, .objectPointerPersonality])
-  private nonisolated let strongInstances: NSMapTable<NSNumber, AnyObject> = NSMapTable(
+  private nonisolated(unsafe) let strongInstances: NSMapTable<NSNumber, AnyObject> = NSMapTable(
     keyOptions: .strongMemory, valueOptions: [.strongMemory, .objectPointerPersonality])
   private nonisolated let finalizerDelegate: ProxyApiTestsPigeonInternalFinalizerDelegate
   private nonisolated(unsafe) var nextIdentifier: Int64 = minHostCreatedIdentifier
@@ -518,6 +518,16 @@ private class ProxyApiTestsPigeonInternalProxyApiCodecReaderWriter: FlutterStand
   private class ProxyApiTestsPigeonInternalProxyApiCodecReader: ProxyApiTestsPigeonCodecReader {
     unowned nonisolated let pigeonRegistrar: ProxyApiTestsPigeonProxyApiRegistrar
 
+    @available(*, unavailable, message: "Use init(data:pigeonRegistrar:)")
+    nonisolated override init() {
+      fatalError("A pigeonRegistrar is required")
+    }
+
+    @available(*, unavailable, message: "Use init(data:pigeonRegistrar:)")
+    nonisolated override init(data: Data) {
+      fatalError("A pigeonRegistrar is required")
+    }
+
     nonisolated init(data: Data, pigeonRegistrar: ProxyApiTestsPigeonProxyApiRegistrar) {
       self.pigeonRegistrar = pigeonRegistrar
       super.init(data: data)
@@ -541,6 +551,16 @@ private class ProxyApiTestsPigeonInternalProxyApiCodecReaderWriter: FlutterStand
 
   private class ProxyApiTestsPigeonInternalProxyApiCodecWriter: ProxyApiTestsPigeonCodecWriter {
     unowned nonisolated let pigeonRegistrar: ProxyApiTestsPigeonProxyApiRegistrar
+
+    @available(*, unavailable, message: "Use init(data:pigeonRegistrar:)")
+    nonisolated override init() {
+      fatalError("A pigeonRegistrar is required")
+    }
+
+    @available(*, unavailable, message: "Use init(data:pigeonRegistrar:)")
+    nonisolated override init(data: NSMutableData) {
+      fatalError("A pigeonRegistrar is required")
+    }
 
     nonisolated init(data: NSMutableData, pigeonRegistrar: ProxyApiTestsPigeonProxyApiRegistrar) {
       self.pigeonRegistrar = pigeonRegistrar
@@ -632,6 +652,11 @@ private class ProxyApiTestsPigeonInternalProxyApiCodecReaderWriter: FlutterStand
     }
   }
 
+  @available(*, unavailable, message: "Use init(pigeonRegistrar:)")
+  nonisolated override init() {
+    fatalError("A pigeonRegistrar is required")
+  }
+
   nonisolated init(pigeonRegistrar: ProxyApiTestsPigeonProxyApiRegistrar) {
     self.pigeonRegistrar = pigeonRegistrar
   }
@@ -654,6 +679,10 @@ enum ProxyApiTestEnum: Int, CaseIterable {
 }
 
 private class ProxyApiTestsPigeonCodecReader: FlutterStandardReader {
+  nonisolated override init() {
+    super.init()
+  }
+
   nonisolated override init(data: Data) {
     super.init(data: data)
   }
@@ -673,6 +702,10 @@ private class ProxyApiTestsPigeonCodecReader: FlutterStandardReader {
 }
 
 private class ProxyApiTestsPigeonCodecWriter: FlutterStandardWriter {
+  nonisolated override init() {
+    super.init()
+  }
+
   nonisolated override init(data: NSMutableData) {
     super.init(data: data)
   }

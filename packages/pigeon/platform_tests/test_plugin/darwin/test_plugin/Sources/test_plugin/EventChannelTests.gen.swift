@@ -242,37 +242,37 @@ class EventAllNullableTypes: Hashable, CustomStringConvertible {
     self.mapMap = mapMap
     self.recursiveClassMap = recursiveClassMap
   }
-  nonisolated var aNullableBool: Bool?
-  nonisolated var aNullableInt: Int64?
-  nonisolated var aNullableInt64: Int64?
-  nonisolated var aNullableDouble: Double?
-  nonisolated var aNullableByteArray: FlutterStandardTypedData?
-  nonisolated var aNullable4ByteArray: FlutterStandardTypedData?
-  nonisolated var aNullable8ByteArray: FlutterStandardTypedData?
-  nonisolated var aNullableFloatArray: FlutterStandardTypedData?
-  nonisolated var aNullableEnum: EventEnum?
-  nonisolated var anotherNullableEnum: AnotherEventEnum?
-  nonisolated var aNullableString: String?
-  nonisolated var aNullableObject: Any?
-  nonisolated var allNullableTypes: EventAllNullableTypes?
-  nonisolated var list: [Any?]?
-  nonisolated var stringList: [String?]?
-  nonisolated var intList: [Int64?]?
-  nonisolated var doubleList: [Double?]?
-  nonisolated var boolList: [Bool?]?
-  nonisolated var enumList: [EventEnum?]?
-  nonisolated var objectList: [Any?]?
-  nonisolated var listList: [[Any?]?]?
-  nonisolated var mapList: [[AnyHashable?: Any?]?]?
-  nonisolated var recursiveClassList: [EventAllNullableTypes?]?
-  nonisolated var map: [AnyHashable?: Any?]?
-  nonisolated var stringMap: [String?: String?]?
-  nonisolated var intMap: [Int64?: Int64?]?
-  nonisolated var enumMap: [EventEnum?: EventEnum?]?
-  nonisolated var objectMap: [AnyHashable?: Any?]?
-  nonisolated var listMap: [Int64?: [Any?]?]?
-  nonisolated var mapMap: [Int64?: [AnyHashable?: Any?]?]?
-  nonisolated var recursiveClassMap: [Int64?: EventAllNullableTypes?]?
+  nonisolated(unsafe) var aNullableBool: Bool?
+  nonisolated(unsafe) var aNullableInt: Int64?
+  nonisolated(unsafe) var aNullableInt64: Int64?
+  nonisolated(unsafe) var aNullableDouble: Double?
+  nonisolated(unsafe) var aNullableByteArray: FlutterStandardTypedData?
+  nonisolated(unsafe) var aNullable4ByteArray: FlutterStandardTypedData?
+  nonisolated(unsafe) var aNullable8ByteArray: FlutterStandardTypedData?
+  nonisolated(unsafe) var aNullableFloatArray: FlutterStandardTypedData?
+  nonisolated(unsafe) var aNullableEnum: EventEnum?
+  nonisolated(unsafe) var anotherNullableEnum: AnotherEventEnum?
+  nonisolated(unsafe) var aNullableString: String?
+  nonisolated(unsafe) var aNullableObject: Any?
+  nonisolated(unsafe) var allNullableTypes: EventAllNullableTypes?
+  nonisolated(unsafe) var list: [Any?]?
+  nonisolated(unsafe) var stringList: [String?]?
+  nonisolated(unsafe) var intList: [Int64?]?
+  nonisolated(unsafe) var doubleList: [Double?]?
+  nonisolated(unsafe) var boolList: [Bool?]?
+  nonisolated(unsafe) var enumList: [EventEnum?]?
+  nonisolated(unsafe) var objectList: [Any?]?
+  nonisolated(unsafe) var listList: [[Any?]?]?
+  nonisolated(unsafe) var mapList: [[AnyHashable?: Any?]?]?
+  nonisolated(unsafe) var recursiveClassList: [EventAllNullableTypes?]?
+  nonisolated(unsafe) var map: [AnyHashable?: Any?]?
+  nonisolated(unsafe) var stringMap: [String?: String?]?
+  nonisolated(unsafe) var intMap: [Int64?: Int64?]?
+  nonisolated(unsafe) var enumMap: [EventEnum?: EventEnum?]?
+  nonisolated(unsafe) var objectMap: [AnyHashable?: Any?]?
+  nonisolated(unsafe) var listMap: [Int64?: [Any?]?]?
+  nonisolated(unsafe) var mapMap: [Int64?: [AnyHashable?: Any?]?]?
+  nonisolated(unsafe) var recursiveClassMap: [Int64?: EventAllNullableTypes?]?
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   nonisolated static func fromList(_ pigeonVar_list: [Any?]) -> EventAllNullableTypes? {
@@ -470,7 +470,7 @@ protocol PlatformEvent {
 
 /// Generated class from Pigeon that represents data sent in messages.
 struct IntEvent: PlatformEvent, Hashable, CustomStringConvertible {
-  nonisolated var value: Int64
+  var value: Int64
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   nonisolated static func fromList(_ pigeonVar_list: [Any?]) -> IntEvent? {
@@ -504,7 +504,7 @@ struct IntEvent: PlatformEvent, Hashable, CustomStringConvertible {
 
 /// Generated class from Pigeon that represents data sent in messages.
 struct StringEvent: PlatformEvent, Hashable, CustomStringConvertible {
-  nonisolated var value: String
+  var value: String
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   nonisolated static func fromList(_ pigeonVar_list: [Any?]) -> StringEvent? {
@@ -538,7 +538,7 @@ struct StringEvent: PlatformEvent, Hashable, CustomStringConvertible {
 
 /// Generated class from Pigeon that represents data sent in messages.
 struct BoolEvent: PlatformEvent, Hashable, CustomStringConvertible {
-  nonisolated var value: Bool
+  var value: Bool
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   nonisolated static func fromList(_ pigeonVar_list: [Any?]) -> BoolEvent? {
@@ -572,7 +572,7 @@ struct BoolEvent: PlatformEvent, Hashable, CustomStringConvertible {
 
 /// Generated class from Pigeon that represents data sent in messages.
 struct DoubleEvent: PlatformEvent, Hashable, CustomStringConvertible {
-  nonisolated var value: Double
+  var value: Double
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   nonisolated static func fromList(_ pigeonVar_list: [Any?]) -> DoubleEvent? {
@@ -606,7 +606,7 @@ struct DoubleEvent: PlatformEvent, Hashable, CustomStringConvertible {
 
 /// Generated class from Pigeon that represents data sent in messages.
 struct ObjectsEvent: PlatformEvent, Hashable, CustomStringConvertible {
-  nonisolated var value: Any
+  nonisolated(unsafe) var value: Any
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   nonisolated static func fromList(_ pigeonVar_list: [Any?]) -> ObjectsEvent? {
@@ -640,7 +640,7 @@ struct ObjectsEvent: PlatformEvent, Hashable, CustomStringConvertible {
 
 /// Generated class from Pigeon that represents data sent in messages.
 struct EnumEvent: PlatformEvent, Hashable, CustomStringConvertible {
-  nonisolated var value: EventEnum
+  var value: EventEnum
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   nonisolated static func fromList(_ pigeonVar_list: [Any?]) -> EnumEvent? {
@@ -674,7 +674,7 @@ struct EnumEvent: PlatformEvent, Hashable, CustomStringConvertible {
 
 /// Generated class from Pigeon that represents data sent in messages.
 struct ClassEvent: PlatformEvent, Hashable, CustomStringConvertible {
-  nonisolated var value: EventAllNullableTypes
+  nonisolated(unsafe) var value: EventAllNullableTypes
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   nonisolated static func fromList(_ pigeonVar_list: [Any?]) -> ClassEvent? {
@@ -734,6 +734,10 @@ struct EmptyEvent: PlatformEvent, Hashable, CustomStringConvertible {
 }
 
 private class EventChannelTestsPigeonCodecReader: FlutterStandardReader {
+  nonisolated override init() {
+    super.init()
+  }
+
   nonisolated override init(data: Data) {
     super.init(data: data)
   }
@@ -777,6 +781,10 @@ private class EventChannelTestsPigeonCodecReader: FlutterStandardReader {
 }
 
 private class EventChannelTestsPigeonCodecWriter: FlutterStandardWriter {
+  nonisolated override init() {
+    super.init()
+  }
+
   nonisolated override init(data: NSMutableData) {
     super.init(data: data)
   }

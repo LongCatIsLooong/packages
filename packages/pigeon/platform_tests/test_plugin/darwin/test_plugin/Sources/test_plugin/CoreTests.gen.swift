@@ -70,7 +70,7 @@ private nonisolated func wrapError(_ error: Any) -> [Any?] {
 /// `FlutterReply` isn't annotated as `Sendable`, but Flutter documents that it
 /// can be invoked from any thread.
 private struct PigeonInternalSendableReply: @unchecked Sendable {
-  nonisolated let reply: FlutterReply
+  nonisolated(unsafe) let reply: FlutterReply
 
   nonisolated init(_ reply: @escaping FlutterReply) {
     self.reply = reply
@@ -229,7 +229,7 @@ enum AnotherEnum: Int, CaseIterable {
 
 /// Generated class from Pigeon that represents data sent in messages.
 struct UnusedClass: Hashable, CustomStringConvertible {
-  nonisolated var aField: Any? = nil
+  nonisolated(unsafe) var aField: Any? = nil
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   nonisolated static func fromList(_ pigeonVar_list: [Any?]) -> UnusedClass? {
@@ -265,34 +265,34 @@ struct UnusedClass: Hashable, CustomStringConvertible {
 ///
 /// Generated class from Pigeon that represents data sent in messages.
 struct AllTypes: Hashable, CustomStringConvertible {
-  nonisolated var aBool: Bool
-  nonisolated var anInt: Int64
-  nonisolated var anInt64: Int64
-  nonisolated var aDouble: Double
-  nonisolated var aByteArray: FlutterStandardTypedData
-  nonisolated var a4ByteArray: FlutterStandardTypedData
-  nonisolated var a8ByteArray: FlutterStandardTypedData
-  nonisolated var aFloatArray: FlutterStandardTypedData
-  nonisolated var anEnum: AnEnum
-  nonisolated var anotherEnum: AnotherEnum
-  nonisolated var aString: String
-  nonisolated var anObject: Any
-  nonisolated var list: [Any?]
-  nonisolated var stringList: [String]
-  nonisolated var intList: [Int64]
-  nonisolated var doubleList: [Double]
-  nonisolated var boolList: [Bool]
-  nonisolated var enumList: [AnEnum]
-  nonisolated var objectList: [Any]
-  nonisolated var listList: [[Any?]]
-  nonisolated var mapList: [[AnyHashable?: Any?]]
-  nonisolated var map: [AnyHashable?: Any?]
-  nonisolated var stringMap: [String: String]
-  nonisolated var intMap: [Int64: Int64]
-  nonisolated var enumMap: [AnEnum: AnEnum]
-  nonisolated var objectMap: [AnyHashable: Any]
-  nonisolated var listMap: [Int64: [Any?]]
-  nonisolated var mapMap: [Int64: [AnyHashable?: Any?]]
+  var aBool: Bool
+  var anInt: Int64
+  var anInt64: Int64
+  var aDouble: Double
+  nonisolated(unsafe) var aByteArray: FlutterStandardTypedData
+  nonisolated(unsafe) var a4ByteArray: FlutterStandardTypedData
+  nonisolated(unsafe) var a8ByteArray: FlutterStandardTypedData
+  nonisolated(unsafe) var aFloatArray: FlutterStandardTypedData
+  var anEnum: AnEnum
+  var anotherEnum: AnotherEnum
+  var aString: String
+  nonisolated(unsafe) var anObject: Any
+  nonisolated(unsafe) var list: [Any?]
+  nonisolated(unsafe) var stringList: [String]
+  nonisolated(unsafe) var intList: [Int64]
+  nonisolated(unsafe) var doubleList: [Double]
+  nonisolated(unsafe) var boolList: [Bool]
+  nonisolated(unsafe) var enumList: [AnEnum]
+  nonisolated(unsafe) var objectList: [Any]
+  nonisolated(unsafe) var listList: [[Any?]]
+  nonisolated(unsafe) var mapList: [[AnyHashable?: Any?]]
+  nonisolated(unsafe) var map: [AnyHashable?: Any?]
+  nonisolated(unsafe) var stringMap: [String: String]
+  nonisolated(unsafe) var intMap: [Int64: Int64]
+  nonisolated(unsafe) var enumMap: [AnEnum: AnEnum]
+  nonisolated(unsafe) var objectMap: [AnyHashable: Any]
+  nonisolated(unsafe) var listMap: [Int64: [Any?]]
+  nonisolated(unsafe) var mapMap: [Int64: [AnyHashable?: Any?]]
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   nonisolated static func fromList(_ pigeonVar_list: [Any?]) -> AllTypes? {
@@ -529,37 +529,37 @@ class AllNullableTypes: Hashable, CustomStringConvertible {
     self.mapMap = mapMap
     self.recursiveClassMap = recursiveClassMap
   }
-  nonisolated var aNullableBool: Bool?
-  nonisolated var aNullableInt: Int64?
-  nonisolated var aNullableInt64: Int64?
-  nonisolated var aNullableDouble: Double?
-  nonisolated var aNullableByteArray: FlutterStandardTypedData?
-  nonisolated var aNullable4ByteArray: FlutterStandardTypedData?
-  nonisolated var aNullable8ByteArray: FlutterStandardTypedData?
-  nonisolated var aNullableFloatArray: FlutterStandardTypedData?
-  nonisolated var aNullableEnum: AnEnum?
-  nonisolated var anotherNullableEnum: AnotherEnum?
-  nonisolated var aNullableString: String?
-  nonisolated var aNullableObject: Any?
-  nonisolated var allNullableTypes: AllNullableTypes?
-  nonisolated var list: [Any?]?
-  nonisolated var stringList: [String?]?
-  nonisolated var intList: [Int64?]?
-  nonisolated var doubleList: [Double?]?
-  nonisolated var boolList: [Bool?]?
-  nonisolated var enumList: [AnEnum?]?
-  nonisolated var objectList: [Any?]?
-  nonisolated var listList: [[Any?]?]?
-  nonisolated var mapList: [[AnyHashable?: Any?]?]?
-  nonisolated var recursiveClassList: [AllNullableTypes?]?
-  nonisolated var map: [AnyHashable?: Any?]?
-  nonisolated var stringMap: [String?: String?]?
-  nonisolated var intMap: [Int64?: Int64?]?
-  nonisolated var enumMap: [AnEnum?: AnEnum?]?
-  nonisolated var objectMap: [AnyHashable?: Any?]?
-  nonisolated var listMap: [Int64?: [Any?]?]?
-  nonisolated var mapMap: [Int64?: [AnyHashable?: Any?]?]?
-  nonisolated var recursiveClassMap: [Int64?: AllNullableTypes?]?
+  nonisolated(unsafe) var aNullableBool: Bool?
+  nonisolated(unsafe) var aNullableInt: Int64?
+  nonisolated(unsafe) var aNullableInt64: Int64?
+  nonisolated(unsafe) var aNullableDouble: Double?
+  nonisolated(unsafe) var aNullableByteArray: FlutterStandardTypedData?
+  nonisolated(unsafe) var aNullable4ByteArray: FlutterStandardTypedData?
+  nonisolated(unsafe) var aNullable8ByteArray: FlutterStandardTypedData?
+  nonisolated(unsafe) var aNullableFloatArray: FlutterStandardTypedData?
+  nonisolated(unsafe) var aNullableEnum: AnEnum?
+  nonisolated(unsafe) var anotherNullableEnum: AnotherEnum?
+  nonisolated(unsafe) var aNullableString: String?
+  nonisolated(unsafe) var aNullableObject: Any?
+  nonisolated(unsafe) var allNullableTypes: AllNullableTypes?
+  nonisolated(unsafe) var list: [Any?]?
+  nonisolated(unsafe) var stringList: [String?]?
+  nonisolated(unsafe) var intList: [Int64?]?
+  nonisolated(unsafe) var doubleList: [Double?]?
+  nonisolated(unsafe) var boolList: [Bool?]?
+  nonisolated(unsafe) var enumList: [AnEnum?]?
+  nonisolated(unsafe) var objectList: [Any?]?
+  nonisolated(unsafe) var listList: [[Any?]?]?
+  nonisolated(unsafe) var mapList: [[AnyHashable?: Any?]?]?
+  nonisolated(unsafe) var recursiveClassList: [AllNullableTypes?]?
+  nonisolated(unsafe) var map: [AnyHashable?: Any?]?
+  nonisolated(unsafe) var stringMap: [String?: String?]?
+  nonisolated(unsafe) var intMap: [Int64?: Int64?]?
+  nonisolated(unsafe) var enumMap: [AnEnum?: AnEnum?]?
+  nonisolated(unsafe) var objectMap: [AnyHashable?: Any?]?
+  nonisolated(unsafe) var listMap: [Int64?: [Any?]?]?
+  nonisolated(unsafe) var mapMap: [Int64?: [AnyHashable?: Any?]?]?
+  nonisolated(unsafe) var recursiveClassMap: [Int64?: AllNullableTypes?]?
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   nonisolated static func fromList(_ pigeonVar_list: [Any?]) -> AllNullableTypes? {
@@ -751,34 +751,34 @@ class AllNullableTypes: Hashable, CustomStringConvertible {
 ///
 /// Generated class from Pigeon that represents data sent in messages.
 struct AllNullableTypesWithoutRecursion: Hashable, CustomStringConvertible {
-  nonisolated var aNullableBool: Bool? = nil
-  nonisolated var aNullableInt: Int64? = nil
-  nonisolated var aNullableInt64: Int64? = nil
-  nonisolated var aNullableDouble: Double? = nil
-  nonisolated var aNullableByteArray: FlutterStandardTypedData? = nil
-  nonisolated var aNullable4ByteArray: FlutterStandardTypedData? = nil
-  nonisolated var aNullable8ByteArray: FlutterStandardTypedData? = nil
-  nonisolated var aNullableFloatArray: FlutterStandardTypedData? = nil
-  nonisolated var aNullableEnum: AnEnum? = nil
-  nonisolated var anotherNullableEnum: AnotherEnum? = nil
-  nonisolated var aNullableString: String? = nil
-  nonisolated var aNullableObject: Any? = nil
-  nonisolated var list: [Any?]? = nil
-  nonisolated var stringList: [String?]? = nil
-  nonisolated var intList: [Int64?]? = nil
-  nonisolated var doubleList: [Double?]? = nil
-  nonisolated var boolList: [Bool?]? = nil
-  nonisolated var enumList: [AnEnum?]? = nil
-  nonisolated var objectList: [Any?]? = nil
-  nonisolated var listList: [[Any?]?]? = nil
-  nonisolated var mapList: [[AnyHashable?: Any?]?]? = nil
-  nonisolated var map: [AnyHashable?: Any?]? = nil
-  nonisolated var stringMap: [String?: String?]? = nil
-  nonisolated var intMap: [Int64?: Int64?]? = nil
-  nonisolated var enumMap: [AnEnum?: AnEnum?]? = nil
-  nonisolated var objectMap: [AnyHashable?: Any?]? = nil
-  nonisolated var listMap: [Int64?: [Any?]?]? = nil
-  nonisolated var mapMap: [Int64?: [AnyHashable?: Any?]?]? = nil
+  var aNullableBool: Bool? = nil
+  var aNullableInt: Int64? = nil
+  var aNullableInt64: Int64? = nil
+  var aNullableDouble: Double? = nil
+  nonisolated(unsafe) var aNullableByteArray: FlutterStandardTypedData? = nil
+  nonisolated(unsafe) var aNullable4ByteArray: FlutterStandardTypedData? = nil
+  nonisolated(unsafe) var aNullable8ByteArray: FlutterStandardTypedData? = nil
+  nonisolated(unsafe) var aNullableFloatArray: FlutterStandardTypedData? = nil
+  var aNullableEnum: AnEnum? = nil
+  var anotherNullableEnum: AnotherEnum? = nil
+  var aNullableString: String? = nil
+  nonisolated(unsafe) var aNullableObject: Any? = nil
+  nonisolated(unsafe) var list: [Any?]? = nil
+  nonisolated(unsafe) var stringList: [String?]? = nil
+  nonisolated(unsafe) var intList: [Int64?]? = nil
+  nonisolated(unsafe) var doubleList: [Double?]? = nil
+  nonisolated(unsafe) var boolList: [Bool?]? = nil
+  nonisolated(unsafe) var enumList: [AnEnum?]? = nil
+  nonisolated(unsafe) var objectList: [Any?]? = nil
+  nonisolated(unsafe) var listList: [[Any?]?]? = nil
+  nonisolated(unsafe) var mapList: [[AnyHashable?: Any?]?]? = nil
+  nonisolated(unsafe) var map: [AnyHashable?: Any?]? = nil
+  nonisolated(unsafe) var stringMap: [String?: String?]? = nil
+  nonisolated(unsafe) var intMap: [Int64?: Int64?]? = nil
+  nonisolated(unsafe) var enumMap: [AnEnum?: AnEnum?]? = nil
+  nonisolated(unsafe) var objectMap: [AnyHashable?: Any?]? = nil
+  nonisolated(unsafe) var listMap: [Int64?: [Any?]?]? = nil
+  nonisolated(unsafe) var mapMap: [Int64?: [AnyHashable?: Any?]?]? = nil
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   nonisolated static func fromList(_ pigeonVar_list: [Any?]) -> AllNullableTypesWithoutRecursion? {
@@ -985,14 +985,14 @@ struct AnEmptyClass: Hashable, CustomStringConvertible {
 ///
 /// Generated class from Pigeon that represents data sent in messages.
 struct AllClassesWrapper: Hashable, CustomStringConvertible {
-  nonisolated var allNullableTypes: AllNullableTypes
-  nonisolated var allNullableTypesWithoutRecursion: AllNullableTypesWithoutRecursion? = nil
-  nonisolated var allTypes: AllTypes? = nil
-  nonisolated var classList: [AllTypes?]
-  nonisolated var nullableClassList: [AllNullableTypesWithoutRecursion?]? = nil
-  nonisolated var classMap: [Int64?: AllTypes?]
-  nonisolated var nullableClassMap: [Int64?: AllNullableTypesWithoutRecursion?]? = nil
-  nonisolated var anEmptyClass: AnEmptyClass? = nil
+  nonisolated(unsafe) var allNullableTypes: AllNullableTypes
+  nonisolated(unsafe) var allNullableTypesWithoutRecursion: AllNullableTypesWithoutRecursion? = nil
+  nonisolated(unsafe) var allTypes: AllTypes? = nil
+  nonisolated(unsafe) var classList: [AllTypes?]
+  nonisolated(unsafe) var nullableClassList: [AllNullableTypesWithoutRecursion?]? = nil
+  nonisolated(unsafe) var classMap: [Int64?: AllTypes?]
+  nonisolated(unsafe) var nullableClassMap: [Int64?: AllNullableTypesWithoutRecursion?]? = nil
+  nonisolated(unsafe) var anEmptyClass: AnEmptyClass? = nil
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   nonisolated static func fromList(_ pigeonVar_list: [Any?]) -> AllClassesWrapper? {
@@ -1067,7 +1067,7 @@ struct AllClassesWrapper: Hashable, CustomStringConvertible {
 ///
 /// Generated class from Pigeon that represents data sent in messages.
 struct TestMessage: Hashable, CustomStringConvertible {
-  nonisolated var testList: [Any?]? = nil
+  nonisolated(unsafe) var testList: [Any?]? = nil
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   nonisolated static func fromList(_ pigeonVar_list: [Any?]) -> TestMessage? {
@@ -1100,6 +1100,10 @@ struct TestMessage: Hashable, CustomStringConvertible {
 }
 
 private class CoreTestsPigeonCodecReader: FlutterStandardReader {
+  nonisolated override init() {
+    super.init()
+  }
+
   nonisolated override init(data: Data) {
     super.init(data: data)
   }
@@ -1139,6 +1143,10 @@ private class CoreTestsPigeonCodecReader: FlutterStandardReader {
 }
 
 private class CoreTestsPigeonCodecWriter: FlutterStandardWriter {
+  nonisolated override init() {
+    super.init()
+  }
+
   nonisolated override init(data: NSMutableData) {
     super.init(data: data)
   }

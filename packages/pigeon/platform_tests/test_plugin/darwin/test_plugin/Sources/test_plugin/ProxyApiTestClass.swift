@@ -4,9 +4,13 @@
 
 import Foundation
 
-class ProxyApiTestClass: ProxyApiSuperClass, ProxyApiInterface {}
+class ProxyApiTestClass: ProxyApiSuperClass, ProxyApiInterface {
+  nonisolated override init() { super.init() }
+}
 
-open class ProxyApiSuperClass {}
+open class ProxyApiSuperClass {
+  nonisolated public init() {}
+}
 
 protocol ProxyApiInterface {}
 

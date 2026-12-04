@@ -1162,6 +1162,52 @@ void main() {
         expect(code, isNot(contains('@Sendable (Any?) -> Void')));
       });
 
+      test('registrar codecs explicitly reject inherited initializers', () {
+        final sink = StringBuffer();
+        const SwiftGenerator().generate(
+          const InternalSwiftOptions(swiftOut: ''),
+          rootWithAsyncHostMethod(),
+          sink,
+          dartPackageName: DEFAULT_PACKAGE_NAME,
+        );
+        final code = sink.toString();
+        for (final signature in <String>[
+          'init()',
+          'init(data: Data)',
+          'init(data: NSMutableData)',
+        ]) {
+          expect(code, contains('nonisolated override $signature'));
+        }
+        expect(code, contains('@available(*, unavailable, message: "Use init(pigeonRegistrar:)")'));
+        expect(
+          code,
+          contains('@available(*, unavailable, message: "Use init(data:pigeonRegistrar:)")'),
+        );
+      });
+
+      test('stores non-Sendable state with nonisolated(unsafe) under strictConcurrency', () {
+        final sink = StringBuffer();
+        const generator = SwiftGenerator();
+        generator.generate(
+          const InternalSwiftOptions(swiftOut: ''),
+          rootWithAsyncHostMethod(),
+          sink,
+          dartPackageName: DEFAULT_PACKAGE_NAME,
+        );
+
+        final code = sink.toString();
+        // `nonisolated` alone is rejected on stored properties of a
+        // non-Sendable type (FlutterReply, NSMapTable).
+        expect(code, contains('nonisolated(unsafe) let reply: FlutterReply'));
+        for (final name in <String>['identifiers', 'weakInstances', 'strongInstances']) {
+          expect(code, contains('private nonisolated(unsafe) let $name: NSMapTable'), reason: name);
+        }
+        expect(code, isNot(matches(RegExp(r'(?<!\()nonisolated let reply: FlutterReply'))));
+        expect(code, isNot(contains('nonisolated let identifiers: NSMapTable')));
+        expect(code, isNot(contains('nonisolated let weakInstances: NSMapTable')));
+        expect(code, isNot(contains('nonisolated let strongInstances: NSMapTable')));
+      });
+
       test('async host method handlers reply directly when strictConcurrency is false', () {
         final sink = StringBuffer();
         const generator = SwiftGenerator();

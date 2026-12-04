@@ -629,6 +629,13 @@ private class _PigeonFfiCodec {
     indent.write('private class $readerName: FlutterStandardReader ');
     indent.addScoped('{', '}', () {
       if (generatorOptions.strictConcurrency) {
+        // The implicit `init()` would otherwise inherit the module's default
+        // isolation (e.g. `-default-isolation MainActor`) and conflict with the
+        // nonisolated `init()` it overrides.
+        indent.writeScoped('nonisolated override init() {', '}', () {
+          indent.writeln('super.init()');
+        });
+        indent.newln();
         indent.writeScoped('nonisolated override init(data: Data) {', '}', () {
           indent.writeln('super.init(data: data)');
         });
@@ -663,6 +670,10 @@ private class _PigeonFfiCodec {
     indent.write('private class $writerName: FlutterStandardWriter ');
     indent.addScoped('{', '}', () {
       if (generatorOptions.strictConcurrency) {
+        indent.writeScoped('nonisolated override init() {', '}', () {
+          indent.writeln('super.init()');
+        });
+        indent.newln();
         indent.writeScoped('nonisolated override init(data: NSMutableData) {', '}', () {
           indent.writeln('super.init(data: data)');
         });
@@ -746,6 +757,13 @@ private class _PigeonFfiCodec {
     }
   }
 
+  bool _isSendableFieldType(TypeDeclaration type) {
+    if (type.typeArguments.isNotEmpty) {
+      return false;
+    }
+    return type.isEnum || const <String>{'bool', 'int', 'double', 'String'}.contains(type.baseName);
+  }
+
   void _writeDataClassSignature(
     Indent indent,
     Class classDefinition, {
@@ -758,7 +776,8 @@ private class _PigeonFfiCodec {
   }) {
     final privateString = private ? 'private ' : '';
     final objcString = useFfi ? '@objc ' : '';
-    final nonisolatedString = nonisolated ? 'nonisolated ' : '';
+    final unsafeNonisolatedString = nonisolated ? 'nonisolated(unsafe) ' : '';
+    final bool isStruct = !(classDefinition.isSwiftClass || useFfi) && !classDefinition.isSealed;
     final bridge = useFfi ? 'Bridge' : '';
     final protocols = <String>[];
     if (useFfi) {
@@ -807,7 +826,10 @@ private class _PigeonFfiCodec {
 
       for (final field in fields) {
         addDocumentationComments(indent, field.documentationComments, _docCommentSpec);
-        indent.write('$nonisolatedString${objcString}var ');
+        final fieldIsolation = isStruct && _isSendableFieldType(field.type)
+            ? ''
+            : unsafeNonisolatedString;
+        indent.write('$fieldIsolation${objcString}var ');
         _writeClassField(
           indent,
           field,
@@ -1007,19 +1029,21 @@ if (wrapped == nil) {
             },
           );
           indent.writeScoped('return ${classDefinition.name}Bridge(', ')', () {
-            for (final NamedType field in classDefinition.fields) {
-              indent.writeln(
-                '${field.name}: ${_varToObjc('${varNamePrefix}Class!.${field.name}', field.type)},',
-              );
-            }
+            enumerate(classDefinition.fields, (int index, NamedType field) {
+              final argument =
+                  '${field.name}: ${_varToObjc('${varNamePrefix}Class!.${field.name}', field.type)}';
+              final separator = index == classDefinition.fields.length - 1 ? '' : ',';
+              indent.writeln('$argument$separator');
+            });
           });
         },
       );
       indent.writeScoped('func toSwift() -> ${classDefinition.name} {', '}', () {
         indent.writeScoped('return ${classDefinition.name} (', ')', () {
-          for (final NamedType field in classDefinition.fields) {
-            indent.writeln('${field.name}: ${_varToSwift(field.name, field.type)},');
-          }
+          enumerate(classDefinition.fields, (int index, NamedType field) {
+            final separator = index == classDefinition.fields.length - 1 ? '' : ',';
+            indent.writeln('${field.name}: ${_varToSwift(field.name, field.type)}$separator');
+          });
         });
       });
     });
@@ -2004,6 +2028,21 @@ if (wrapped == nil) {
             indent.writeln('unowned ${nonisolated}let pigeonRegistrar: $registrarName');
             indent.newln();
 
+            // Swift still synthesizes unavailable overrides for the superclass
+            // initializers. Declare their isolation explicitly so a module's
+            // default MainActor isolation cannot change the override contract.
+            if (generatorOptions.strictConcurrency) {
+              for (final signature in <String>['init()', 'init(data: Data)']) {
+                indent.writeln(
+                  '@available(*, unavailable, message: "Use init(data:pigeonRegistrar:)")',
+                );
+                indent.writeScoped('nonisolated override $signature {', '}', () {
+                  indent.writeln('fatalError("A pigeonRegistrar is required")');
+                });
+                indent.newln();
+              }
+            }
+
             indent.writeScoped(
               '${nonisolated}init(data: Data, pigeonRegistrar: $registrarName) {',
               '}',
@@ -2043,6 +2082,18 @@ if (wrapped == nil) {
           () {
             indent.writeln('unowned ${nonisolated}let pigeonRegistrar: $registrarName');
             indent.newln();
+
+            if (generatorOptions.strictConcurrency) {
+              for (final signature in <String>['init()', 'init(data: NSMutableData)']) {
+                indent.writeln(
+                  '@available(*, unavailable, message: "Use init(data:pigeonRegistrar:)")',
+                );
+                indent.writeScoped('nonisolated override $signature {', '}', () {
+                  indent.writeln('fatalError("A pigeonRegistrar is required")');
+                });
+                indent.newln();
+              }
+            }
 
             indent.writeScoped(
               '${nonisolated}init(data: NSMutableData, pigeonRegistrar: $registrarName) {',
@@ -2164,6 +2215,14 @@ if (wrapped == nil) {
           },
         );
         indent.newln();
+
+        if (generatorOptions.strictConcurrency) {
+          indent.writeln('@available(*, unavailable, message: "Use init(pigeonRegistrar:)")');
+          indent.writeScoped('nonisolated override init() {', '}', () {
+            indent.writeln('fatalError("A pigeonRegistrar is required")');
+          });
+          indent.newln();
+        }
 
         indent.format('''
           ${nonisolated}init(pigeonRegistrar: $registrarName) {
@@ -2435,7 +2494,7 @@ ${nonisolated}static func isNullish(_ value: Any?) -> Bool {
 /// `FlutterReply` isn't annotated as `Sendable`, but Flutter documents that it
 /// can be invoked from any thread.
 private struct $_sendableReplyName: @unchecked Sendable {
-  nonisolated let reply: FlutterReply
+  nonisolated(unsafe) let reply: FlutterReply
 
   nonisolated init(_ reply: @escaping FlutterReply) {
     self.reply = reply
@@ -2605,33 +2664,33 @@ ${nonisolated}static func deepHash(value: Any?, hasher: inout Hasher) {
       '@objc class ${_classNamePrefix}NumberWrapper: NSObject, NSCopying {',
       '}',
       () {
-        indent.writeScoped('@objc required init(', ')', () {
+        indent.writeScoped('@objc nonisolated required init(', ')', () {
           indent.writeln('number: NSNumber,');
-          indent.writeln('type: Int,');
+          indent.writeln('type: Int');
         }, addTrailingNewline: false);
         indent.writeScoped('{', '}', () {
           indent.writeln('self.number = number');
           indent.writeln('self.type = type');
         });
-        indent.writeScoped('func copy(with zone: NSZone? = nil) -> Any {', '}', () {
+        indent.writeScoped('nonisolated func copy(with zone: NSZone? = nil) -> Any {', '}', () {
           indent.writeln('return Self(number: number, type: type)');
         });
 
-        indent.writeln('@objc var number: NSNumber');
-        indent.writeln('@objc var type: Int');
+        indent.writeln('@objc nonisolated(unsafe) var number: NSNumber');
+        indent.writeln('@objc nonisolated(unsafe) var type: Int');
         indent.format('''
-          static func == (lhs: ${_classNamePrefix}NumberWrapper, rhs: ${_classNamePrefix}NumberWrapper) -> Bool {
+          nonisolated static func == (lhs: ${_classNamePrefix}NumberWrapper, rhs: ${_classNamePrefix}NumberWrapper) -> Bool {
             return lhs.number == rhs.number && lhs.type == rhs.type
           }
             
-          override func isEqual(_ object: Any?) -> Bool {
+          nonisolated override func isEqual(_ object: Any?) -> Bool {
             guard let other = object as? ${_classNamePrefix}NumberWrapper else {
               return false
             }
             return self == other
           }
           
-          override var hash: Int {
+          nonisolated override var hash: Int {
             return number.hashValue ^ type.hashValue
           }
     ''');

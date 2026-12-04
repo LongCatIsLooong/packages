@@ -1765,7 +1765,7 @@ void main() {
     generator.generate(swiftOptions, root, sink, dartPackageName: DEFAULT_PACKAGE_NAME);
     final code = sink.toString();
     expect(code, contains(': Hashable, CustomStringConvertible'));
-    expect(code, contains('public var description: String {'));
+    expect(code, contains('public nonisolated var description: String {'));
     expect(code, contains(r'return "Foobar(field1: \(String(describing: field1)))"'));
   });
 
@@ -1956,7 +1956,7 @@ void main() {
     });
 
     test(
-      'emits @Sendable func handler on serialBackgroundThread Host API with strictConcurrency',
+      'emits @Sendable nonisolated func handler on serialBackgroundThread Host API with strictConcurrency',
       () {
         final root = Root(
           apis: <Api>[
@@ -1988,7 +1988,7 @@ void main() {
 
         expect(
           sink.toString(),
-          contains('@Sendable func handler(_: Any?, reply: @escaping FlutterReply) {'),
+          contains('@Sendable nonisolated func handler(_: Any?, reply: @escaping FlutterReply) {'),
         );
       },
     );
@@ -2035,6 +2035,7 @@ void main() {
 
       final code = sink.toString();
       expect(code, contains('private struct PigeonInternalSendableReply: @unchecked Sendable {'));
+      expect(code, contains('nonisolated(unsafe) let reply: FlutterReply'));
       expect(
         RegExp(r'let reply = PigeonInternalSendableReply\(reply\)').allMatches(code).length,
         2,
@@ -2363,5 +2364,124 @@ void main() {
       contains('@objc func report(error errorArg: NSString?, error: PigeonError) -> NSString?'),
     );
     expect(code, contains('func report(error errorArg: String) throws -> String {'));
+  });
+  group('codec reader and writer initializers and strictConcurrency', () {
+    String generateCodec({required bool strictConcurrency}) {
+      final root = Root(
+        apis: <Api>[],
+        classes: <Class>[
+          Class(
+            name: 'Foobar',
+            fields: <NamedType>[
+              NamedType(
+                type: const TypeDeclaration(baseName: 'int', isNullable: true),
+                name: 'field1',
+              ),
+            ],
+          ),
+        ],
+        enums: <Enum>[],
+      );
+      final sink = StringBuffer();
+      const SwiftGenerator().generate(
+        InternalSwiftOptions(swiftOut: '', strictConcurrency: strictConcurrency),
+        root,
+        sink,
+        dartPackageName: DEFAULT_PACKAGE_NAME,
+      );
+      return sink.toString();
+    }
+
+    test('declare a nonisolated init() so default isolation does not apply', () {
+      final String code = generateCodec(strictConcurrency: true);
+
+      // Without it, `-default-isolation MainActor` makes the implicit `init()`
+      // main-actor isolated, conflicting with the nonisolated `init()` it
+      // overrides.
+      expect(
+        code,
+        matches(
+          RegExp(
+            r'class \w+CodecReader: FlutterStandardReader \{\s*'
+            r'nonisolated override init\(\) \{\s*super\.init\(\)\s*\}',
+          ),
+        ),
+      );
+      expect(
+        code,
+        matches(
+          RegExp(
+            r'class \w+CodecWriter: FlutterStandardWriter \{\s*'
+            r'nonisolated override init\(\) \{\s*super\.init\(\)\s*\}',
+          ),
+        ),
+      );
+    });
+
+    test('are unchanged without strictConcurrency', () {
+      final String code = generateCodec(strictConcurrency: false);
+
+      expect(code, isNot(contains('override init()')));
+    });
+  });
+
+  test('FFI number wrapper preserves nonisolated Foundation operations', () {
+    final sink = StringBuffer();
+    const SwiftGenerator().generate(
+      const InternalSwiftOptions(swiftOut: '', useFfi: true),
+      Root(apis: <Api>[], classes: <Class>[], enums: <Enum>[]),
+      sink,
+      dartPackageName: DEFAULT_PACKAGE_NAME,
+    );
+    final code = sink.toString();
+    expect(code, contains('@objc nonisolated required init('));
+    expect(code, contains('nonisolated func copy(with zone: NSZone? = nil) -> Any'));
+    expect(code, contains('nonisolated override func isEqual(_ object: Any?) -> Bool'));
+    expect(code, contains('nonisolated override var hash: Int'));
+    expect(code, contains('@objc nonisolated(unsafe) var number: NSNumber'));
+    expect(code, contains('@objc nonisolated(unsafe) var type: Int'));
+  });
+
+  test('FFI argument and parameter lists compile without trailing commas', () {
+    final sink = StringBuffer();
+    const SwiftGenerator().generate(
+      const InternalSwiftOptions(swiftOut: '', useFfi: true),
+      Root(
+        apis: <Api>[],
+        classes: <Class>[
+          Class(name: 'Empty', fields: <NamedType>[]),
+          Class(
+            name: 'Single',
+            fields: <NamedType>[
+              NamedType(
+                name: 'value',
+                type: const TypeDeclaration(baseName: 'int', isNullable: false),
+              ),
+            ],
+          ),
+          Class(
+            name: 'Pair',
+            fields: <NamedType>[
+              NamedType(
+                name: 'first',
+                type: const TypeDeclaration(baseName: 'int', isNullable: false),
+              ),
+              NamedType(
+                name: 'second',
+                type: const TypeDeclaration(baseName: 'String', isNullable: true),
+              ),
+            ],
+          ),
+        ],
+        enums: <Enum>[],
+      ),
+      sink,
+      dartPackageName: DEFAULT_PACKAGE_NAME,
+    );
+    final code = sink.toString();
+    expect(code, isNot(matches(RegExp(r',\s*\)'))));
+    expect(code, contains('value: value'));
+    expect(code, contains('first: first,'));
+    expect(code, contains('second: second as String?'));
   });
 }
