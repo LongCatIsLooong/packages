@@ -34,32 +34,32 @@ import Foundation
 
 // A wrapper around NSNumber that preserves the original primitive/enum type across FFI.
 @objc class NativeInteropExampleNumberWrapper: NSObject, NSCopying {
-  @objc required init(
+  @objc nonisolated required init(
     number: NSNumber,
     type: Int
   ) {
     self.number = number
     self.type = type
   }
-  func copy(with zone: NSZone? = nil) -> Any {
+  nonisolated func copy(with zone: NSZone? = nil) -> Any {
     return Self(number: number, type: type)
   }
-  @objc var number: NSNumber
-  @objc var type: Int
-  static func == (lhs: NativeInteropExampleNumberWrapper, rhs: NativeInteropExampleNumberWrapper)
-    -> Bool
-  {
+  @objc nonisolated(unsafe) var number: NSNumber
+  @objc nonisolated(unsafe) var type: Int
+  nonisolated static func == (
+    lhs: NativeInteropExampleNumberWrapper, rhs: NativeInteropExampleNumberWrapper
+  ) -> Bool {
     return lhs.number == rhs.number && lhs.type == rhs.type
   }
 
-  override func isEqual(_ object: Any?) -> Bool {
+  nonisolated override func isEqual(_ object: Any?) -> Bool {
     guard let other = object as? NativeInteropExampleNumberWrapper else {
       return false
     }
     return self == other
   }
 
-  override var hash: Int {
+  nonisolated override var hash: Int {
     return number.hashValue ^ type.hashValue
   }
 

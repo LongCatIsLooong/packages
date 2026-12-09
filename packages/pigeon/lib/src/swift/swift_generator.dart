@@ -4076,7 +4076,9 @@ ${nonisolated}static func deepHash(value: Any?, hasher: inout Hasher) {
   /// pairs an `NSNumber` with an explicit `type` integer discriminant (e.g. 1 = int,
   /// 2 = double, 3 = bool, 4+ = specific enums) so the FFI bridge between Swift and Dart
   /// can preserve and reconstruct the exact original primitive or enum type across untyped boundaries.
-  void _writeNumberWrapper(Root root, Indent indent) {
+  void _writeNumberWrapper(InternalSwiftOptions generatorOptions, Root root, Indent indent) {
+    final nonisolated = generatorOptions.strictConcurrency ? 'nonisolated ' : '';
+    final nonisolatedUnsafe = generatorOptions.strictConcurrency ? 'nonisolated(unsafe) ' : '';
     indent.newln();
     indent.writeln(
       '// A wrapper around NSNumber that preserves the original primitive/enum type across FFI.',
@@ -4085,7 +4087,7 @@ ${nonisolated}static func deepHash(value: Any?, hasher: inout Hasher) {
       '@objc class ${_classNamePrefix}NumberWrapper: NSObject, NSCopying {',
       '}',
       () {
-        indent.writeScoped('@objc required init(', ')', () {
+        indent.writeScoped('@objc ${nonisolated}required init(', ')', () {
           indent.writeln('number: NSNumber,');
           indent.writeln('type: Int');
         }, addTrailingNewline: false);
@@ -4093,25 +4095,25 @@ ${nonisolated}static func deepHash(value: Any?, hasher: inout Hasher) {
           indent.writeln('self.number = number');
           indent.writeln('self.type = type');
         });
-        indent.writeScoped('func copy(with zone: NSZone? = nil) -> Any {', '}', () {
+        indent.writeScoped('${nonisolated}func copy(with zone: NSZone? = nil) -> Any {', '}', () {
           indent.writeln('return Self(number: number, type: type)');
         });
 
-        indent.writeln('@objc var number: NSNumber');
-        indent.writeln('@objc var type: Int');
+        indent.writeln('@objc ${nonisolatedUnsafe}var number: NSNumber');
+        indent.writeln('@objc ${nonisolatedUnsafe}var type: Int');
         indent.format('''
-          static func == (lhs: ${_classNamePrefix}NumberWrapper, rhs: ${_classNamePrefix}NumberWrapper) -> Bool {
+          ${nonisolated}static func == (lhs: ${_classNamePrefix}NumberWrapper, rhs: ${_classNamePrefix}NumberWrapper) -> Bool {
             return lhs.number == rhs.number && lhs.type == rhs.type
           }
             
-          override func isEqual(_ object: Any?) -> Bool {
+          ${nonisolated}override func isEqual(_ object: Any?) -> Bool {
             guard let other = object as? ${_classNamePrefix}NumberWrapper else {
               return false
             }
             return self == other
           }
           
-          override var hash: Int {
+          ${nonisolated}override var hash: Int {
             return number.hashValue ^ type.hashValue
           }
     ''');
@@ -4311,7 +4313,7 @@ enum ${_classNamePrefix}PigeonInternalNumberType: Int {
       _writeCreateConnectionError(generatorOptions, indent);
     }
     if (generatorOptions.useFfi) {
-      _writeNumberWrapper(root, indent);
+      _writeNumberWrapper(generatorOptions, root, indent);
     }
 
     _writePigeonInternal(generatorOptions, root, indent);

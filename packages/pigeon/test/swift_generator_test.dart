@@ -3138,4 +3138,29 @@ void main() {
     expect(code, contains('first: first,'));
     expect(code, contains('second: second as String?'));
   });
+
+  test('FFI number wrapper isolation follows strictConcurrency', () {
+    String generate({required bool strictConcurrency}) {
+      final sink = StringBuffer();
+      const SwiftGenerator().generate(
+        InternalSwiftOptions(swiftOut: '', useFfi: true, strictConcurrency: strictConcurrency),
+        Root(apis: <Api>[], classes: <Class>[], enums: <Enum>[]),
+        sink,
+        dartPackageName: DEFAULT_PACKAGE_NAME,
+      );
+      return sink.toString();
+    }
+
+    final String strict = generate(strictConcurrency: true);
+    expect(strict, contains('@objc nonisolated required init('));
+    expect(strict, contains('nonisolated func copy(with zone: NSZone? = nil) -> Any'));
+    expect(strict, contains('nonisolated override func isEqual(_ object: Any?) -> Bool'));
+    expect(strict, contains('nonisolated override var hash: Int'));
+    expect(strict, contains('@objc nonisolated(unsafe) var number: NSNumber'));
+    expect(strict, contains('@objc nonisolated(unsafe) var type: Int'));
+
+    final String relaxed = generate(strictConcurrency: false);
+    expect(relaxed, contains('@objc required init('));
+    expect(relaxed, isNot(contains('nonisolated')));
+  });
 }

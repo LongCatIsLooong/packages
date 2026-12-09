@@ -895,7 +895,7 @@ public class TestPlugin: NSObject, FlutterPlugin, HostIntegrationCoreApi,
 }
 
 class NativeInteropTestsClass: NSObject, NativeInteropHostIntegrationCoreApi {
-  private static let labelLock = NSLock()
+  private nonisolated static let labelLock = NSLock()
   private nonisolated(unsafe) static var nextLabelId = 1
   /// Unique to this instance; see `engineLabel()`.
   private let label: String = {
@@ -2173,7 +2173,7 @@ class NativeInteropTestsClass: NSObject, NativeInteropHostIntegrationCoreApi {
         Task {
           do {
             guard let registrar,
-              let flutterApi = NativeInteropFlutterIntegrationCoreApiRegistrar.getInstance(
+              let flutterApi = await NativeInteropFlutterIntegrationCoreApiRegistrar.getInstance(
                 registrar: registrar)
             else {
               continuation.resume(returning: false)
@@ -2652,7 +2652,8 @@ final class SecondaryEngineCheckTracker: @unchecked Sendable {
 
   func waitForResult(timeoutNanoseconds: UInt64 = 15_000_000_000) async -> Bool {
     let timeoutTask = Task {
-      try? await Task.sleep(nanoseconds: timeoutNanoseconds)
+      // A cancelled sleep must not report a timeout: it would otherwise mark the next check failed.
+      do { try await Task.sleep(nanoseconds: timeoutNanoseconds) } catch { return }
       self.timeoutIfPending()
     }
     let outcome = await withCheckedContinuation { (cont: CheckedContinuation<Bool, Never>) in
@@ -3328,7 +3329,7 @@ final class StubPluginRegistrarWithoutEngineId: StubPluginRegistrar {
     super.init(engineIdentifier: 0)
   }
 
-  override func responds(to aSelector: Selector!) -> Bool {
+  nonisolated override func responds(to aSelector: Selector!) -> Bool {
     if aSelector == NSSelectorFromString("engineIdentifier") {
       return false
     }

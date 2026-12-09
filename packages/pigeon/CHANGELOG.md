@@ -2,6 +2,7 @@
 
 * **Breaking Change** [swift] Adds Swift strict concurrency annotations to platform-channel-based APIs by default.
   * Set `SwiftOptions.strictConcurrency` to `false` (or pass `--no-swift_strict_concurrency`) to opt out.
+* [swift] Fixes generated Native Interop `NumberWrapper` isolation when a module's default isolation is `MainActor`.
 
 ## 30.0.4
 
